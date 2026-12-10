@@ -159,13 +159,17 @@ async def test_yara_lookup_connector_get_yara_async():
     connector = YaraLookupConnector('mock_api_key')
     with patch.object(connector, 'run_yara_search_async', new_callable=AsyncMock, return_value='search-1'), \
          patch.object(connector, 'get_search_status_async') as mock_status, \
-         patch.object(connector, 'get_stix_search_result_async', new_callable=AsyncMock, return_value=[{'m': 1}]):
+         patch.object(connector, 'get_search_result_async', new_callable=AsyncMock,
+                      return_value=[{'m': 1}]) as mock_result, \
+         patch.object(connector, 'get_stix_search_result_async', new_callable=AsyncMock) as mock_stix_result:
         async def status_gen():
             yield {'status': 'COMPLETED'}
         mock_status.return_value = status_gen()
         async with connector:
             result = await connector.get_yara_async('rule r {}', stix=False)
         assert result == [{'m': 1}]
+        mock_result.assert_awaited_once_with('search-1')
+        mock_stix_result.assert_not_awaited()
 
 
 @pytest.mark.asyncio
@@ -173,10 +177,14 @@ async def test_yara_lookup_connector_get_yara_async_stix():
     connector = YaraLookupConnector('mock_api_key')
     with patch.object(connector, 'run_yara_search_async', new_callable=AsyncMock, return_value='search-1'), \
          patch.object(connector, 'get_search_status_async') as mock_status, \
-         patch.object(connector, 'get_search_result_async', new_callable=AsyncMock, return_value=[{'id': '1'}]):
+         patch.object(connector, 'get_stix_search_result_async', new_callable=AsyncMock,
+                      return_value=[{'id': '1'}]) as mock_stix_result, \
+         patch.object(connector, 'get_search_result_async', new_callable=AsyncMock) as mock_result:
         async def status_gen():
             yield {'status': 'COMPLETED'}
         mock_status.return_value = status_gen()
         async with connector:
             result = await connector.get_yara_async('rule r {}', stix=True)
         assert result == [{'id': '1'}]
+        mock_stix_result.assert_awaited_once_with('search-1')
+        mock_result.assert_not_awaited()

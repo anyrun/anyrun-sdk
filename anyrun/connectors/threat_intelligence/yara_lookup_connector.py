@@ -215,8 +215,9 @@ class YaraLookupConnector(AnyRunConnector):
             pass
 
         if stix:
-            return await self.get_search_result_async(search_uuid)
-        return await self.get_stix_search_result_async(search_uuid)
+            return await self.get_stix_search_result_async(search_uuid)
+
+        return await self.get_search_result_async(search_uuid)
 
     async def _prepare_response(self, response: dict, simplify: bool) -> dict:
         """

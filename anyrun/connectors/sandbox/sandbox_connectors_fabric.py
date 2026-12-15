@@ -25,6 +25,9 @@ class SandboxConnector:
         team_id: Optional[str] = None,
         customer_id: Optional[str] = None,
         case_id: Optional[str] = None,
+        *,
+        new_case: Optional[bool] = None,
+        view_as_no_case: Optional[bool] = None,
     ) -> WindowsConnector:
         """
         :param api_key: ANY.RUN API-KEY without a prefix.
@@ -40,7 +43,10 @@ class SandboxConnector:
         :param root_url: Root url.
         :param team_id: Teamspace team identifier. Applied to every request made by the connector.
         :param customer_id: Teamspace customer identifier. Applied to every request made by the connector.
-        :param case_id: Teamspace case identifier. Used only by the Sandbox requests.
+        :param case_id: Default existing TeamSpace case for analysis submissions.
+        :param new_case: Create a new ordinary case for each analysis when True.
+        :param view_as_no_case: Place analyses under "No case" when True (also the server default).
+            Select at most one of case_id, new_case=True or view_as_no_case=True.
         """
         return WindowsConnector(
             api_key=api_key,
@@ -57,6 +63,8 @@ class SandboxConnector:
             team_id=team_id,
             customer_id=customer_id,
             case_id=case_id,
+            new_case=new_case,
+            view_as_no_case=view_as_no_case,
         )
 
     @staticmethod
@@ -75,6 +83,9 @@ class SandboxConnector:
         team_id: Optional[str] = None,
         customer_id: Optional[str] = None,
         case_id: Optional[str] = None,
+        *,
+        new_case: Optional[bool] = None,
+        view_as_no_case: Optional[bool] = None,
     ) -> LinuxConnector:
         """
         :param api_key: ANY.RUN API-KEY without a prefix.
@@ -90,7 +101,10 @@ class SandboxConnector:
         :param root_url: Root URL for the API.
         :param team_id: Teamspace team identifier. Applied to every request made by the connector.
         :param customer_id: Teamspace customer identifier. Applied to every request made by the connector.
-        :param case_id: Teamspace case identifier. Used only by the Sandbox requests.
+        :param case_id: Default existing TeamSpace case for analysis submissions.
+        :param new_case: Create a new ordinary case for each analysis when True.
+        :param view_as_no_case: Place analyses under "No case" when True (also the server default).
+            Select at most one of case_id, new_case=True or view_as_no_case=True.
         """
         return LinuxConnector(
             api_key=api_key,
@@ -107,6 +121,8 @@ class SandboxConnector:
             team_id=team_id,
             customer_id=customer_id,
             case_id=case_id,
+            new_case=new_case,
+            view_as_no_case=view_as_no_case,
         )
 
     @staticmethod
@@ -125,6 +141,9 @@ class SandboxConnector:
         team_id: Optional[str] = None,
         customer_id: Optional[str] = None,
         case_id: Optional[str] = None,
+        *,
+        new_case: Optional[bool] = None,
+        view_as_no_case: Optional[bool] = None,
     ) -> AndroidConnector:
         """
         :param api_key: ANY.RUN API-KEY without a prefix.
@@ -140,7 +159,10 @@ class SandboxConnector:
         :param root_url: Root URL for the API.
         :param team_id: Teamspace team identifier. Applied to every request made by the connector.
         :param customer_id: Teamspace customer identifier. Applied to every request made by the connector.
-        :param case_id: Teamspace case identifier. Used only by the Sandbox requests.
+        :param case_id: Default existing TeamSpace case for analysis submissions.
+        :param new_case: Create a new ordinary case for each analysis when True.
+        :param view_as_no_case: Place analyses under "No case" when True (also the server default).
+            Select at most one of case_id, new_case=True or view_as_no_case=True.
         """
         return AndroidConnector(
             api_key=api_key,
@@ -157,6 +179,8 @@ class SandboxConnector:
             team_id=team_id,
             customer_id=customer_id,
             case_id=case_id,
+            new_case=new_case,
+            view_as_no_case=view_as_no_case,
         )
 
     @staticmethod
@@ -175,6 +199,9 @@ class SandboxConnector:
         team_id: Optional[str] = None,
         customer_id: Optional[str] = None,
         case_id: Optional[str] = None,
+        *,
+        new_case: Optional[bool] = None,
+        view_as_no_case: Optional[bool] = None,
     ) -> MacOSConnector:
         """
         :param api_key: ANY.RUN API-KEY without a prefix.
@@ -190,7 +217,10 @@ class SandboxConnector:
         :param root_url: Root URL for the API.
         :param team_id: Teamspace team identifier. Applied to every request made by the connector.
         :param customer_id: Teamspace customer identifier. Applied to every request made by the connector.
-        :param case_id: Teamspace case identifier. Used only by the Sandbox requests.
+        :param case_id: Default existing TeamSpace case for analysis submissions.
+        :param new_case: Create a new ordinary case for each analysis when True.
+        :param view_as_no_case: Place analyses under "No case" when True (also the server default).
+            Select at most one of case_id, new_case=True or view_as_no_case=True.
         """
         return MacOSConnector(
             api_key=api_key,
@@ -207,4 +237,6 @@ class SandboxConnector:
             team_id=team_id,
             customer_id=customer_id,
             case_id=case_id,
+            new_case=new_case,
+            view_as_no_case=view_as_no_case,
         )

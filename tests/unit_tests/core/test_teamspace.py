@@ -103,7 +103,7 @@ def test_file_upload_scope_is_sent_as_form_fields_with_requests():
         ))
 
     assert request.call_args.kwargs['json'] is None
-    assert request.call_args.kwargs['data'] == {'env_os': 'windows', 'opt_timeout': 30, 'opt_network_tor': False, **SCOPE, 'caseId': 'case'}
+    assert request.call_args.kwargs['data'] == {'env_os': 'windows', 'opt_timeout': 30, 'opt_network_tor': False, **SCOPE}
 
 
 def test_file_upload_scope_is_appended_to_multipart_with_aiohttp():
@@ -117,7 +117,7 @@ def test_file_upload_scope_is_appended_to_multipart_with_aiohttp():
     names = [part[0].headers['Content-Disposition'] for part in sent._parts]
     assert any('name="teamId"' in name for name in names)
     assert any('name="customerId"' in name for name in names)
-    assert any('name="caseId"' in name for name in names)
+    assert not any('name="caseId"' in name for name in names)
 
 
 def test_aiohttp_scope_placement():
@@ -153,7 +153,7 @@ def test_requests_stream_helpers_use_the_common_request_helper_and_keep_binary_i
 
 
 def test_task_status_stream_uses_the_common_request_helper_and_skips_meta_lines():
-    connector = SandboxConnector.windows('key', enable_requests=True, **KWARGS)
+    connector = SandboxConnector.windows('key', enable_requests=True, new_case=True, **KWARGS)
     response = requests_response(
         lines=[b'id: 1', b'event: status', b'data: {"task": {"status": 100, "remaining": 0}}', b'']
     )

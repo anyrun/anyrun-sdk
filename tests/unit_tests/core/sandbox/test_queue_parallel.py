@@ -158,13 +158,14 @@ async def test_run_analysis_raises_the_server_message_if_the_parallel_limit_is_r
 
 # ---------- the decorator ----------
 
-def test_run_methods_accept_queue_parallel_as_the_last_parameter_and_disabled_by_default():
+def test_run_methods_keep_queue_parallel_as_the_last_positional_parameter_and_disabled_by_default():
     for os_name, factory in OS_CONNECTORS.items():
         connector = factory('key')
         for method_name in ('run_file_analysis', 'run_url_analysis', 'run_download_analysis'):
             for name in (method_name, f'{method_name}_async'):
                 parameters = inspect.signature(getattr(connector, name)).parameters
-                assert list(parameters)[-1] == 'queue_parallel', f'{os_name}.{name}'
+                positional = [key for key, parameter in parameters.items() if parameter.kind == inspect.Parameter.POSITIONAL_OR_KEYWORD]
+                assert positional[-1] == 'queue_parallel', f'{os_name}.{name}'
                 assert parameters['queue_parallel'].default is False, f'{os_name}.{name}'
 
 

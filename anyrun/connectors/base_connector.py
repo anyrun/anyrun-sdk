@@ -32,7 +32,6 @@ class AnyRunConnector:
         root_url: Optional[str] = Config.DEFAULT_ROOT_URL,
         team_id: Optional[str] = None,
         customer_id: Optional[str] = None,
-        case_id: Optional[str] = None,
     ) -> None:
         """
         :param api_key: ANY.RUN API-KEY without a prefix.
@@ -48,7 +47,6 @@ class AnyRunConnector:
         :param root_url: Root url.
         :param team_id: Teamspace team identifier. Applied to every request made by the connector.
         :param customer_id: Teamspace customer identifier. Applied to every request made by the connector.
-        :param case_id: Teamspace case identifier. Used only by the Sandbox requests.
         """
         self._proxy = proxy
         self._proxy_username = proxy_username
@@ -65,7 +63,7 @@ class AnyRunConnector:
         self._api_key_validator(api_key)
         self._setup_connector()
         self._setup_headers(integration)
-        self._setup_teamspace_scope(team_id=team_id, case_id=case_id, customer_id=customer_id)
+        self._setup_teamspace_scope(team_id=team_id, customer_id=customer_id)
 
         self._response_headers: dict[str, Any] = dict()
 
@@ -190,7 +188,6 @@ class AnyRunConnector:
     def _setup_teamspace_scope(
         self,
         team_id: Optional[str] = None,
-        case_id: Optional[str] = None,
         customer_id: Optional[str] = None,
     ) -> None:
         """
@@ -199,7 +196,6 @@ class AnyRunConnector:
 
         :param team_id: Teamspace team identifier.
         :param customer_id: Teamspace customer identifier.
-        :param case_id: Teamspace case identifier.
         :return: None
         """
         self.teamspace_scope = {}
@@ -209,9 +205,6 @@ class AnyRunConnector:
 
         if customer_id is not None:
             self.teamspace_scope['customerId'] = customer_id
-
-        if case_id is not None:
-            self.teamspace_scope['caseId'] = case_id
 
     def _apply_teamspace_scope(
         self,

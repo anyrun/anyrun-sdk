@@ -37,6 +37,9 @@ class BaseSandboxConnector(AnyRunConnector):
         team_id: Optional[str] = None,
         customer_id: Optional[str] = None,
         case_id: Optional[str] = None,
+        *,
+        new_case: Optional[bool] = None,
+        view_as_no_case: Optional[bool] = None,
     ) -> None:
         """
         :param api_key: ANY.RUN API-KEY without a prefix.
@@ -52,8 +55,12 @@ class BaseSandboxConnector(AnyRunConnector):
         :param root_url: Root url.
         :param team_id: Teamspace team identifier. Applied to every request made by the connector.
         :param customer_id: Teamspace customer identifier. Applied to every request made by the connector.
-        :param case_id: Teamspace case identifier. Used only by the Sandbox requests.
+        :param case_id: Default existing TeamSpace case for analysis submissions.
+        :param new_case: Create a new ordinary case for each analysis when True.
+        :param view_as_no_case: Place analyses under "No case" when True (also the server default).
+            Select at most one of case_id, new_case=True or view_as_no_case=True.
         """
+        self._case_parameters = self._validate_case_parameters(case_id, new_case, view_as_no_case)
         super().__init__(
             api_key=api_key,
             integration=integration,
@@ -68,8 +75,47 @@ class BaseSandboxConnector(AnyRunConnector):
             root_url=root_url,
             team_id=team_id,
             customer_id=customer_id,
-            case_id=case_id,
         )
+
+    @staticmethod
+    def _validate_case_parameters(
+        case_id: Optional[str], new_case: Optional[bool], view_as_no_case: Optional[bool]
+    ) -> dict[str, Union[str, bool]]:
+        if case_id is not None:
+            if not isinstance(case_id, str):
+                raise TypeError('case_id must be a string or None')
+            if not case_id.strip():
+                raise ValueError('case_id must not be empty or whitespace')
+
+        for name, value in (('new_case', new_case), ('view_as_no_case', view_as_no_case)):
+            if value is not None and not isinstance(value, bool):
+                raise TypeError(f'{name} must be a boolean or None')
+
+        if sum((case_id is not None, new_case is True, view_as_no_case is True)) > 1:
+            raise ValueError('Select only one of case_id, new_case=True or view_as_no_case=True')
+
+        return {
+            name: value
+            for name, value in (('caseId', case_id), ('newCase', new_case), ('viewAsNoCase', view_as_no_case))
+            if value is not None
+        }
+
+    def _resolve_case_parameters(
+        self,
+        case_id: Optional[str],
+        new_case: Optional[bool],
+        view_as_no_case: Optional[bool],
+        *,
+        multipart: bool = False,
+    ) -> dict[str, Union[str, bool]]:
+        if case_id is None and new_case is None and view_as_no_case is None:
+            parameters = self._case_parameters.copy()
+        else:
+            parameters = self._validate_case_parameters(case_id, new_case, view_as_no_case)
+
+        if multipart:
+            return {name: str(value).lower() if isinstance(value, bool) else value for name, value in parameters.items()}
+        return parameters
 
     def check_authorization(self) -> dict:
         """

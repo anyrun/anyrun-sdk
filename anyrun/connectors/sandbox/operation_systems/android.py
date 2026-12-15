@@ -30,6 +30,9 @@ class AndroidConnector(BaseSandboxConnector):
         team_id: Optional[str] = None,
         customer_id: Optional[str] = None,
         case_id: Optional[str] = None,
+        *,
+        new_case: Optional[bool] = None,
+        view_as_no_case: Optional[bool] = None,
     ) -> None:
         """
         :param api_key: ANY.RUN API-KEY without a prefix
@@ -45,7 +48,10 @@ class AndroidConnector(BaseSandboxConnector):
         :param root_url: Root URL for the API.
         :param team_id: Teamspace team identifier. Applied to every request made by the connector.
         :param customer_id: Teamspace customer identifier. Applied to every request made by the connector.
-        :param case_id: Teamspace case identifier. Used only by the Sandbox requests.
+        :param case_id: Default existing TeamSpace case for analysis submissions.
+        :param new_case: Create a new ordinary case for each analysis when True.
+        :param view_as_no_case: Place analyses under "No case" when True (also the server default).
+            Select at most one of case_id, new_case=True or view_as_no_case=True.
         """
         super().__init__(
             api_key=api_key,
@@ -62,6 +68,8 @@ class AndroidConnector(BaseSandboxConnector):
             team_id=team_id,
             customer_id=customer_id,
             case_id=case_id,
+            new_case=new_case,
+            view_as_no_case=view_as_no_case,
         )
 
     def run_file_analysis(
@@ -85,6 +93,10 @@ class AndroidConnector(BaseSandboxConnector):
         user_tags: Optional[str] = None,
         task_rerun_uuid: Optional[str] = None,
         queue_parallel: bool = False,
+        *,
+        case_id: Optional[str] = None,
+        new_case: Optional[bool] = None,
+        view_as_no_case: Optional[bool] = None,
     ) -> Union[UUID, str]:
         """
         Initializes a new file analysis according to the specified parameters
@@ -115,6 +127,14 @@ class AndroidConnector(BaseSandboxConnector):
         :param queue_parallel: Queue the task if no parallel slot is available instead of failing. If the task is
             queued, the method returns a queue task id: follow it with get_task_status and cancel it with
             remove_task_from_queue.
+        :param case_id: Existing TeamSpace case for this analysis.
+        :param new_case: Create a new ordinary case for this analysis when True.
+        :param view_as_no_case: Place this analysis under "No case" when True.
+            All three case options set to None inherit the connector defaults. Any non-None option
+            replaces the entire default case selection for this call. Select at most one case option;
+            False flags do not select a case, and without an ID or new_case=True the result is "No case".
+        :raises TypeError: If a case option has the wrong type.
+        :raises ValueError: If case_id is blank or multiple case options are selected.
         :return: Task uuid. If the task was queued (queue_parallel is enabled), returns the queue task id
         """
         return execute_synchronously(
@@ -137,6 +157,9 @@ class AndroidConnector(BaseSandboxConnector):
             obj_ext_cmd=obj_ext_cmd,
             task_rerun_uuid=task_rerun_uuid,
             queue_parallel=queue_parallel,
+            case_id=case_id,
+            new_case=new_case,
+            view_as_no_case=view_as_no_case,
             user_tags=user_tags,
         )
 
@@ -162,6 +185,10 @@ class AndroidConnector(BaseSandboxConnector):
         user_tags: Optional[str] = None,
         task_rerun_uuid: Optional[str] = None,
         queue_parallel: bool = False,
+        *,
+        case_id: Optional[str] = None,
+        new_case: Optional[bool] = None,
+        view_as_no_case: Optional[bool] = None,
     ) -> Union[UUID, str]:
         """
         Initializes a new file analysis according to the specified parameters
@@ -192,10 +219,19 @@ class AndroidConnector(BaseSandboxConnector):
         :param queue_parallel: Queue the task if no parallel slot is available instead of failing. If the task is
             queued, the method returns a queue task id: follow it with get_task_status and cancel it with
             remove_task_from_queue.
+        :param case_id: Existing TeamSpace case for this analysis.
+        :param new_case: Create a new ordinary case for this analysis when True.
+        :param view_as_no_case: Place this analysis under "No case" when True.
+            All three case options set to None inherit the connector defaults. Any non-None option
+            replaces the entire default case selection for this call. Select at most one case option;
+            False flags do not select a case, and without an ID or new_case=True the result is "No case".
+        :raises TypeError: If a case option has the wrong type.
+        :raises ValueError: If case_id is blank or multiple case options are selected.
         :return: Task uuid. If the task was queued (queue_parallel is enabled), returns the queue task id
         """
         url = f'{self.ANY_RUN_API_URL}/analysis'
         params = {
+            **self._resolve_case_parameters(case_id, new_case, view_as_no_case, multipart=True),
             'env_os': 'android',
             'env_version': '14',
             'env_bitness': '64',
@@ -247,6 +283,10 @@ class AndroidConnector(BaseSandboxConnector):
         user_tags: Optional[str] = None,
         task_rerun_uuid: Optional[str] = None,
         queue_parallel: bool = False,
+        *,
+        case_id: Optional[str] = None,
+        new_case: Optional[bool] = None,
+        view_as_no_case: Optional[bool] = None,
     ) -> Union[UUID, str]:
         """
         Initializes a new analysis according to the specified parameters
@@ -273,6 +313,14 @@ class AndroidConnector(BaseSandboxConnector):
         :param queue_parallel: Queue the task if no parallel slot is available instead of failing. If the task is
             queued, the method returns a queue task id: follow it with get_task_status and cancel it with
             remove_task_from_queue.
+        :param case_id: Existing TeamSpace case for this analysis.
+        :param new_case: Create a new ordinary case for this analysis when True.
+        :param view_as_no_case: Place this analysis under "No case" when True.
+            All three case options set to None inherit the connector defaults. Any non-None option
+            replaces the entire default case selection for this call. Select at most one case option;
+            False flags do not select a case, and without an ID or new_case=True the result is "No case".
+        :raises TypeError: If a case option has the wrong type.
+        :raises ValueError: If case_id is blank or multiple case options are selected.
         :return: Task uuid. If the task was queued (queue_parallel is enabled), returns the queue task id
         """
         return execute_synchronously(
@@ -292,6 +340,9 @@ class AndroidConnector(BaseSandboxConnector):
             opt_auto_delete_after=opt_auto_delete_after,
             task_rerun_uuid=task_rerun_uuid,
             queue_parallel=queue_parallel,
+            case_id=case_id,
+            new_case=new_case,
+            view_as_no_case=view_as_no_case,
             user_tags=user_tags,
         )
 
@@ -314,6 +365,10 @@ class AndroidConnector(BaseSandboxConnector):
         user_tags: Optional[str] = None,
         task_rerun_uuid: Optional[str] = None,
         queue_parallel: bool = False,
+        *,
+        case_id: Optional[str] = None,
+        new_case: Optional[bool] = None,
+        view_as_no_case: Optional[bool] = None,
     ) -> Union[UUID, str]:
         """
         Initializes a new analysis according to the specified parameters
@@ -340,12 +395,21 @@ class AndroidConnector(BaseSandboxConnector):
         :param queue_parallel: Queue the task if no parallel slot is available instead of failing. If the task is
             queued, the method returns a queue task id: follow it with get_task_status and cancel it with
             remove_task_from_queue.
+        :param case_id: Existing TeamSpace case for this analysis.
+        :param new_case: Create a new ordinary case for this analysis when True.
+        :param view_as_no_case: Place this analysis under "No case" when True.
+            All three case options set to None inherit the connector defaults. Any non-None option
+            replaces the entire default case selection for this call. Select at most one case option;
+            False flags do not select a case, and without an ID or new_case=True the result is "No case".
+        :raises TypeError: If a case option has the wrong type.
+        :raises ValueError: If case_id is blank or multiple case options are selected.
         :return: Task uuid. If the task was queued (queue_parallel is enabled), returns the queue task id
         """
         url = f'{self.ANY_RUN_API_URL}/analysis'
 
         body = await self._generate_request_body(
             'url',
+            **self._resolve_case_parameters(case_id, new_case, view_as_no_case),
             obj_url=obj_url,
             env_os='android',
             env_version='14',
@@ -392,6 +456,10 @@ class AndroidConnector(BaseSandboxConnector):
         user_tags: Optional[str] = None,
         task_rerun_uuid: Optional[str] = None,
         queue_parallel: bool = False,
+        *,
+        case_id: Optional[str] = None,
+        new_case: Optional[bool] = None,
+        view_as_no_case: Optional[bool] = None,
     ) -> Union[UUID, str]:
         """
         Initializes a new analysis according to the specified parameters
@@ -421,6 +489,14 @@ class AndroidConnector(BaseSandboxConnector):
         :param queue_parallel: Queue the task if no parallel slot is available instead of failing. If the task is
             queued, the method returns a queue task id: follow it with get_task_status and cancel it with
             remove_task_from_queue.
+        :param case_id: Existing TeamSpace case for this analysis.
+        :param new_case: Create a new ordinary case for this analysis when True.
+        :param view_as_no_case: Place this analysis under "No case" when True.
+            All three case options set to None inherit the connector defaults. Any non-None option
+            replaces the entire default case selection for this call. Select at most one case option;
+            False flags do not select a case, and without an ID or new_case=True the result is "No case".
+        :raises TypeError: If a case option has the wrong type.
+        :raises ValueError: If case_id is blank or multiple case options are selected.
         :return: Task uuid. If the task was queued (queue_parallel is enabled), returns the queue task id
         """
         return execute_synchronously(
@@ -440,6 +516,9 @@ class AndroidConnector(BaseSandboxConnector):
             opt_auto_delete_after=opt_auto_delete_after,
             task_rerun_uuid=task_rerun_uuid,
             queue_parallel=queue_parallel,
+            case_id=case_id,
+            new_case=new_case,
+            view_as_no_case=view_as_no_case,
             obj_ext_cmd=obj_ext_cmd,
             obj_ext_useragent=obj_ext_useragent,
             opt_privacy_hidesource=opt_privacy_hidesource,
@@ -468,6 +547,10 @@ class AndroidConnector(BaseSandboxConnector):
         user_tags: Optional[str] = None,
         task_rerun_uuid: Optional[str] = None,
         queue_parallel: bool = False,
+        *,
+        case_id: Optional[str] = None,
+        new_case: Optional[bool] = None,
+        view_as_no_case: Optional[bool] = None,
     ) -> Union[UUID, str]:
         """
         Initializes a new analysis according to the specified parameters
@@ -497,12 +580,21 @@ class AndroidConnector(BaseSandboxConnector):
         :param queue_parallel: Queue the task if no parallel slot is available instead of failing. If the task is
             queued, the method returns a queue task id: follow it with get_task_status and cancel it with
             remove_task_from_queue.
+        :param case_id: Existing TeamSpace case for this analysis.
+        :param new_case: Create a new ordinary case for this analysis when True.
+        :param view_as_no_case: Place this analysis under "No case" when True.
+            All three case options set to None inherit the connector defaults. Any non-None option
+            replaces the entire default case selection for this call. Select at most one case option;
+            False flags do not select a case, and without an ID or new_case=True the result is "No case".
+        :raises TypeError: If a case option has the wrong type.
+        :raises ValueError: If case_id is blank or multiple case options are selected.
         :return: Task uuid. If the task was queued (queue_parallel is enabled), returns the queue task id
         """
         url = f'{self.ANY_RUN_API_URL}/analysis'
 
         body = await self._generate_request_body(
             'download',
+            **self._resolve_case_parameters(case_id, new_case, view_as_no_case),
             obj_url=obj_url,
             env_os='android',
             env_version='14',

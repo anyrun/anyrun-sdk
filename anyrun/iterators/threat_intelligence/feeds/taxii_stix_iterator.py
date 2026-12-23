@@ -1,8 +1,9 @@
 from typing import Optional
+
 from typing_extensions import override
 
-from anyrun.iterators.base_iterator import BaseIterator
 from anyrun.connectors.threat_intelligence.feeds_connector import FeedsConnector
+from anyrun.iterators.base_iterator import BaseIterator
 
 
 class TaxiiStixFeedsIterator(BaseIterator):
@@ -18,12 +19,12 @@ class TaxiiStixFeedsIterator(BaseIterator):
         added_after: Optional[str] = None,
         modified_after: Optional[str] = None,
         limit: int = 10000,
-        get_delta: bool = False
+        get_delta: bool = False,
     ) -> None:
         """
         Returns a list of ANY.RUN Feeds TAXII stix objects according to the specified query parameters
 
-        :param collection: Collection type. Supports: full, ip, url, domain.
+        :param collection: Collection type. Supports: full, ip, url, domain, hashes.
         :param match_type: Filter results based on the STIX object types. You can enter multiple values
             separated by commas
         :param match_id: IOC identifier.
@@ -46,7 +47,7 @@ class TaxiiStixFeedsIterator(BaseIterator):
             'modified_after': modified_after,
             'added_after': added_after,
             'limit': limit,
-            'get_delta': get_delta
+            'get_delta': get_delta,
         }
 
         self._taxii_page_id: Optional[str] = None
@@ -54,14 +55,11 @@ class TaxiiStixFeedsIterator(BaseIterator):
 
     @override
     async def _read_next_chunk(self) -> None:
-        """ Overrides parent method using TI Feeds requests """
+        """Overrides parent method using TI Feeds requests"""
         if self._stop_iteration:
             return
 
-        response = await self._connector.get_taxii_stix_async(
-            **self._query_params,
-            next_page=self._taxii_page_id
-        )
+        response = await self._connector.get_taxii_stix_async(**self._query_params, next_page=self._taxii_page_id)
 
         next_page_id = response.get('next')
 
@@ -71,4 +69,3 @@ class TaxiiStixFeedsIterator(BaseIterator):
             self._stop_iteration = True
 
         self._buffer = response.get('objects')
-    

@@ -104,7 +104,7 @@ class FeedsConnector(AnyRunConnector):
         """
         Returns a list of ANY.RUN Feeds TAXII stix objects according to the specified query parameters
 
-        :param collection: Collection type. Supports: full, ip, url, domain.
+        :param collection: Collection type. Supports: full, ip, url, domain, hashes.
         :param match_type: Filter results based on the STIX object types.
         :param match_id: IOC identifier.
         :param match_revoked: Enable or disable receiving revoked feeds in report.
@@ -146,7 +146,7 @@ class FeedsConnector(AnyRunConnector):
         """
         Returns a list of ANY.RUN Feeds TAXII stix objects according to the specified query parameters
 
-        :param collection: Collection type. Supports: full, ip, url, domain.
+        :param collection: Collection type. Supports: full, ip, url, domain, hashes.
         :param match_type: Filter results based on the STIX object types. You can enter multiple values
             separated by commas
         :param match_id: IOC identifier.
@@ -227,5 +227,7 @@ class FeedsConnector(AnyRunConnector):
             return Config.TAXII_DOMAIN
         if collection_name == 'url':
             return Config.TAXII_URL
+        if collection_name == 'hashes':
+            return Config.TAXII_HASHES
 
-        raise RunTimeException('Invalid TAXII collection name. Use: full, ip, domain, url')
+        raise RunTimeException('Invalid TAXII collection name. Use: full, ip, domain, url, hashes')

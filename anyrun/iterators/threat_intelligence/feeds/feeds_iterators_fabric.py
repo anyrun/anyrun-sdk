@@ -5,7 +5,8 @@ from anyrun.iterators.threat_intelligence.feeds import TaxiiStixFeedsIterator
 
 
 class FeedsIterator:
-    """ Iterator Factory. Creates a concrete iterator instance according to the method called """
+    """Iterator Factory. Creates a concrete iterator instance according to the method called"""
+
     @staticmethod
     def taxii_stix(
         connector: FeedsConnector,
@@ -18,14 +19,14 @@ class FeedsIterator:
         added_after: Optional[str] = None,
         modified_after: Optional[str] = None,
         limit: int = 10000,
-        get_delta: bool = False
+        get_delta: bool = False,
     ) -> TaxiiStixFeedsIterator:
         """
         Iterates through the TAXII stix feeds.
 
         :param connector: Connector instance
         :param chunk_size: The number of feed objects to be retrieved each iteration.
-        :param collection: Collection type. Supports: full, ip, url, domain.
+        :param collection: Collection type. Supports: full, ip, url, domain, hashes.
         :param match_type: Filter results based on the STIX object types. You can enter multiple values
             separated by commas
         :param match_id: IOC identifier.
@@ -48,5 +49,5 @@ class FeedsIterator:
             modified_after=modified_after,
             added_after=added_after,
             limit=limit,
-            get_delta=get_delta
+            get_delta=get_delta,
         )
